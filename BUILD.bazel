@@ -4,5 +4,9 @@
 # Note: The actual Game Boy ROM is built using GBDK/SDCC via the Makefile.
 # Bazel is used for the test harness and host-side tooling.
 
-# Export ROM for tests (must be built via make first)
-exports_files(["scrabble.gb"])
+# Export ROMs for tests (must be built via make first)
+exports_files([
+    "out/scrabble.gb",
+    "out/scrabble_code.gb",
+    "out/hello.gb",
+])

@@ -32,8 +32,8 @@ cc_test(
 cc_test(
     name = "scrabble_tests",
     srcs = ["tests/scrabble_tests.cpp"],
-    data = ["//:scrabble.gb"],
-    defines = ["SCRABBLE_ROM_PATH=\\\"scrabble.gb\\\""],
+    data = ["//:out/scrabble.gb"],
+    defines = ["SCRABBLE_ROM_PATH=\\\"out/scrabble.gb\\\""],
     deps = [
         ":gbtest",
         "@googletest//:gtest_main",
@@ -44,8 +44,8 @@ cc_test(
 cc_test(
     name = "movegen_tests",
     srcs = ["tests/movegen_tests.cpp"],
-    data = ["//:scrabble.gb"],
-    defines = ["SCRABBLE_ROM_PATH=\\\"scrabble.gb\\\""],
+    data = ["//:out/scrabble.gb"],
+    defines = ["SCRABBLE_ROM_PATH=\\\"out/scrabble.gb\\\""],
     deps = [
         ":gbtest",
         "@googletest//:gtest_main",
@@ -74,6 +74,51 @@ cc_test(
         "tests/scrabble_test_rom.h",
         "tests/scrabble_test_symbols.h",
     ],
+    deps = [
+        ":gbtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Display diagnostic test - dumps LCD registers and VRAM state
+cc_test(
+    name = "display_diagnostic_test",
+    srcs = ["tests/display_diagnostic_test.cpp"],
+    data = ["//:out/scrabble.gb"],
+    defines = ["SCRABBLE_ROM_PATH=\\\"out/scrabble.gb\\\""],
+    deps = [
+        ":gbtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Hello world test
+cc_test(
+    name = "hello_test",
+    srcs = ["tests/hello_test.cpp"],
+    data = ["//:out/hello.gb"],
+    deps = [
+        ":gbtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Code-only ROM test (no DAWG data)
+cc_test(
+    name = "code_only_test",
+    srcs = ["tests/code_only_test.cpp"],
+    data = ["//:out/scrabble_code.gb"],
+    deps = [
+        ":gbtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Rack display test - validates blank tile rendering
+cc_test(
+    name = "rack_display_test",
+    srcs = ["tests/rack_display_test.cpp"],
+    data = ["//:out/scrabble.gb"],
     deps = [
         ":gbtest",
         "@googletest//:gtest_main",

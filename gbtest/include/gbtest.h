@@ -125,6 +125,13 @@ public:
     uint64_t GetFrameCount() const;
     uint64_t GetCycleCount() const;
 
+    // Framebuffer access (160x144, 2-bit shade per pixel: 0=white, 3=black)
+    const uint8_t* GetFramebuffer() const;
+    uint8_t GetPixel(int x, int y) const;
+
+    // Dump framebuffer as ASCII art (for debugging)
+    void DumpFramebufferRegion(int x, int y, int width, int height) const;
+
 private:
     struct Impl;
     std::unique_ptr<Impl> impl;

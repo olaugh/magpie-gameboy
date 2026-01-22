@@ -992,8 +992,22 @@ void __gb_write(struct gb_s *gb, uint_fast16_t addr, uint8_t val)
 
 	case 0x8:
 	case 0x9:
+	{
+		/* --- STRICT VRAM BLOCKING PATCH --- */
+		/* Emulate hardware behavior: VRAM writes blocked during Mode 3 */
+		uint8_t lcdc = gb->hram_io[IO_LCDC];
+		uint8_t stat = gb->hram_io[IO_STAT];
+
+		/* If LCD is enabled (Bit 7) AND PPU is in Mode 3 (Drawing) */
+		if ((lcdc & 0x80) && ((stat & 0x03) == 0x03)) {
+			/* Strict hardware ignores this write! */
+			return;
+		}
+		/* --- END PATCH --- */
+
 		gb->vram[addr - VRAM_ADDR] = val;
 		return;
+	}
 
 	case 0xA:
 	case 0xB:

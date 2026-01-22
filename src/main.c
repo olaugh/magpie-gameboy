@@ -235,8 +235,9 @@ static void game_over_screen(void) {
  */
 void main(void) {
     /* Initialize systems */
-    dawg_init();
+    /* Initialize graphics first, then DAWG (order matters for some emulators) */
     gfx_init();
+    dawg_init();
 
     /* Seed RNG from DIV register (pseudo-random based on timing) */
     rng_seed(DIV_REG | ((uint16_t)DIV_REG << 8));

@@ -7,10 +7,11 @@
 #include <cstring>
 
 // Peanut-GB configuration - must be before including peanut_gb.h
-#define ENABLE_LCD 0      // Disable LCD for headless
+#define ENABLE_LCD 1      // Enable LCD for pixel-level testing
 #define ENABLE_SOUND 0    // Disable sound for headless
-#define PEANUT_GB_HIGH_LCD_ACCURACY 0
+#define PEANUT_GB_HIGH_LCD_ACCURACY 1
 #define PEANUT_GB_USE_DOUBLE_WIDTH_PALETTE 0
+#define PEANUT_GB_12_COLOUR 0  // Use simple 2-bit shades
 
 // Include Peanut-GB header first to get type definitions
 #include "peanut_gb.h"
@@ -18,6 +19,9 @@
 // ROM and RAM storage for Peanut-GB callbacks
 static std::vector<uint8_t> g_rom_data;
 static std::vector<uint8_t> g_cart_ram;
+
+// Framebuffer for LCD output (160x144 pixels, 2-bit per pixel)
+static uint8_t g_framebuffer[144][160];
 
 // Peanut-GB callbacks (defined after peanut_gb.h is included)
 static uint8_t gb_rom_read_cb(struct gb_s* gb, const uint_fast32_t addr) {
@@ -58,6 +62,15 @@ static void gb_error_cb(struct gb_s* gb, const enum gb_error_e err, const uint16
             break;
         default:
             break;
+    }
+}
+
+// LCD line drawing callback - captures pixels to framebuffer
+static void gb_lcd_draw_line_cb(struct gb_s* gb, const uint8_t* pixels, const uint_fast8_t line) {
+    (void)gb;
+    if (line < 144) {
+        // Copy pixel data (2-bit shade per pixel)
+        memcpy(g_framebuffer[line], pixels, 160);
     }
 }
 
@@ -104,11 +117,17 @@ bool Emulator::LoadRom(const uint8_t* data, size_t size) {
     g_rom_data.assign(data, data + size);
     g_cart_ram.assign(Impl::CART_RAM_SIZE, 0);
 
+    // Clear framebuffer
+    memset(g_framebuffer, 0, sizeof(g_framebuffer));
+
     enum gb_init_error_e err = gb_init(&impl->gb, gb_rom_read_cb, gb_cart_ram_read_cb,
                                         gb_cart_ram_write_cb, gb_error_cb, nullptr);
     if (err != GB_INIT_NO_ERROR) {
         return false;
     }
+
+    // Initialize LCD with our callback
+    gb_init_lcd(&impl->gb, gb_lcd_draw_line_cb);
 
     impl->initialized = true;
     impl->frameCount = 0;
@@ -367,6 +386,32 @@ uint64_t Emulator::GetFrameCount() const {
 uint64_t Emulator::GetCycleCount() const {
     // Approximate
     return impl->frameCount * 70224;
+}
+
+const uint8_t* Emulator::GetFramebuffer() const {
+    return &g_framebuffer[0][0];
+}
+
+uint8_t Emulator::GetPixel(int x, int y) const {
+    if (x < 0 || x >= 160 || y < 0 || y >= 144) {
+        return 0;
+    }
+    return g_framebuffer[y][x] & 0x03;  // Mask to 2-bit shade
+}
+
+void Emulator::DumpFramebufferRegion(int x, int y, int width, int height) const {
+    // ASCII art characters for 4 shades: white, light, dark, black
+    const char shades[] = " .-#";
+
+    printf("Framebuffer region (%d,%d) %dx%d:\n", x, y, width, height);
+    for (int row = y; row < y + height && row < 144; row++) {
+        printf("%3d: ", row);
+        for (int col = x; col < x + width && col < 160; col++) {
+            uint8_t pixel = g_framebuffer[row][col] & 0x03;
+            printf("%c", shades[pixel]);
+        }
+        printf("\n");
+    }
 }
 
 } // namespace GB
