@@ -1,0 +1,81 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+# gbtest library - headless Game Boy emulator wrapper
+cc_library(
+    name = "gbtest",
+    srcs = ["src/gbtest.cpp"],
+    hdrs = [
+        "include/gbtest.h",
+        "src/peanut_gb.h",
+    ],
+    includes = [
+        "include",
+        "src",
+    ],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@googletest//:gtest",
+    ],
+)
+
+# Example tests for the gbtest framework
+cc_test(
+    name = "example_test",
+    srcs = ["tests/example_test.cpp"],
+    deps = [
+        ":gbtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Scrabble-specific tests (needs ROM built separately via make)
+cc_test(
+    name = "scrabble_tests",
+    srcs = ["tests/scrabble_tests.cpp"],
+    data = ["//:scrabble.gb"],
+    defines = ["SCRABBLE_ROM_PATH=\\\"scrabble.gb\\\""],
+    deps = [
+        ":gbtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Move generation tests (needs ROM built separately via make)
+cc_test(
+    name = "movegen_tests",
+    srcs = ["tests/movegen_tests.cpp"],
+    data = ["//:scrabble.gb"],
+    defines = ["SCRABBLE_ROM_PATH=\\\"scrabble.gb\\\""],
+    deps = [
+        ":gbtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Prime sieve test - demonstrates symbol-based testing like gxtest
+cc_test(
+    name = "prime_sieve_test",
+    srcs = [
+        "tests/prime_sieve_test.cpp",
+        "tests/prime_sieve_rom.h",
+        "tests/prime_sieve_symbols.h",
+    ],
+    deps = [
+        ":gbtest",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Scrabble ROM test - tests DAWG access and board setup via embedded test ROM
+cc_test(
+    name = "scrabble_rom_test",
+    srcs = [
+        "tests/scrabble_rom_test.cpp",
+        "tests/scrabble_test_rom.h",
+        "tests/scrabble_test_symbols.h",
+    ],
+    deps = [
+        ":gbtest",
+        "@googletest//:gtest_main",
+    ],
+)

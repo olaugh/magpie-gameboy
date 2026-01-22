@@ -1,0 +1,10 @@
+module(
+    name = "magpie_gameboy",
+    version = "0.1.0",
+)
+
+# C++ rules
+bazel_dep(name = "rules_cc", version = "0.0.17")
+
+# GoogleTest
+bazel_dep(name = "googletest", version = "1.14.0.bcr.1")

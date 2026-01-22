@@ -1,0 +1,29 @@
+# Build artifacts
+*.o
+*.gb
+*.gbc
+*.map
+*.sym
+*.ihx
+*.noi
+*.lst
+
+# Downloaded GBDK binaries
+gbdk-bin/
+
+# GBDK build directory
+build/
+out/
+
+# Emulator saves
+*.sav
+*.srm
+
+# Editor files
+*.swp
+*~
+.DS_Store
+
+# IDE directories
+.vscode/
+.idea/
